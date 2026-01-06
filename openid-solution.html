@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Tenant IAM Proposal: Microsoft Entra External ID</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Google Fonts: Noto Sans Thai -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Embedded Palette & Styles -->
+    <style>
+        body {
+            font-family: 'Noto Sans Thai', sans-serif;
+            background-color: #F8FAFC;
+            color: #1E293B;
+        }
+
+        /* Chart Container Rules - MANDATORY */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+
+        /* Specific height adjustments for mobile */
+        @media (max-width: 640px) {
+            .chart-container {
+                height: 300px;
+            }
+        }
+
+        /* Card Hover Effects */
+        .hover-lift {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .hover-lift:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Flow Diagram Connectors */
+        .flow-arrow-down {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 20px;
+            color: #94A3B8;
+            font-size: 18px;
+        }
+        .flow-arrow-right {
+            display: none;
+            justify-content: center;
+            align-items: center;
+            width: 20px;
+            color: #94A3B8;
+            font-size: 18px;
+        }
+
+        @media (min-width: 768px) {
+            .flow-arrow-down { display: none; }
+            .flow-arrow-right { display: flex; }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-500 selection:text-white">
+
+    <!-- Header / Hero Section -->
+    <header class="bg-gradient-to-br from-indigo-800 via-indigo-700 to-purple-800 text-white py-16 px-4 shadow-xl relative overflow-hidden">
+
+        <!-- Company Logo -->
+        <img src="https://assets.wha-digital.com/images/WHA_DG.png"
+             alt="WHA Digital Logo"
+             class="absolute top-6 right-6 h-10 md:h-14 z-30 object-contain bg-white/95 p-2 rounded-lg shadow-lg hover:scale-105 transition-transform cursor-pointer">
+
+        <div class="max-w-6xl mx-auto text-center relative z-10">
+            <h1 class="text-3xl md:text-5xl font-bold mb-6 leading-tight drop-shadow-md">
+                ระบบ Multi-Tenant Identity Management
+            </h1>
+            <p class="text-lg md:text-2xl font-light opacity-90 max-w-3xl mx-auto">
+                ยกระดับความปลอดภัยจาก OutSystems สู่มาตรฐาน Enterprise ด้วย <span class="font-bold text-yellow-300">Microsoft Entra External ID</span>
+            </p>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-12 space-y-24">
+
+        <!-- SECTION 1: PROBLEM STATEMENT -->
+        <section>
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <h2 class="text-3xl font-bold text-slate-800 mb-4 border-b-4 border-rose-500 inline-block pb-2">ทำไมต้องเปลี่ยน?</h2>
+                <p class="text-slate-600 text-lg mt-4">
+                    ปัจจุบันระบบ User Management บน OutSystems มีช่องโหว่ด้านความปลอดภัยและข้อจำกัดในการขยายตัว ซึ่งเป็นความเสี่ยงระดับวิกฤตต่อข้อมูลลูกค้า
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Card 1 -->
+                <div class="bg-white p-6 rounded-xl shadow-md border-t-4 border-rose-500 hover-lift">
+                    <div class="text-4xl mb-4">🔓</div>
+                    <h3 class="text-lg font-bold text-slate-800 mb-2">Security Gaps</h3>
+                    <p class="text-sm text-slate-500">ระบบเดิมมีช่องโหว่ เสี่ยงต่อการเข้าถึงข้อมูลโดยไม่ได้รับอนุญาต และขาดมาตรฐานป้องกันการโจมตีสมัยใหม่</p>
+                </div>
+                <!-- Card 2 -->
+                <div class="bg-white p-6 rounded-xl shadow-md border-t-4 border-rose-500 hover-lift">
+                    <div class="text-4xl mb-4">⚠️</div>
+                    <h3 class="text-lg font-bold text-slate-800 mb-2">Human Error</h3>
+                    <p class="text-sm text-slate-500">การเขียน Code แยกข้อมูล (Isolation) เอง มีความเสี่ยงสูงที่ข้อมูลจะรั่วไหลข้าม Tenant</p>
+                </div>
+                <!-- Card 3 -->
+                <div class="bg-white p-6 rounded-xl shadow-md border-t-4 border-indigo-500 hover-lift">
+                    <div class="text-4xl mb-4">📉</div>
+                    <h3 class="text-lg font-bold text-slate-800 mb-2">No Standards</h3>
+                    <p class="text-sm text-slate-500">ขาดการรองรับ OIDC/OAuth 2.0 และ PKCE ทำให้ไม่สามารถเชื่อมต่อกับระบบอื่นได้อย่างปลอดภัย</p>
+                </div>
+                <!-- Card 4 -->
+                <div class="bg-white p-6 rounded-xl shadow-md border-t-4 border-indigo-500 hover-lift">
+                    <div class="text-4xl mb-4">🐢</div>
+                    <h3 class="text-lg font-bold text-slate-800 mb-2">Hard to Scale</h3>
+                    <p class="text-sm text-slate-500">การเพิ่มลูกค้าใหม่ (Tenant) ทำได้ช้า ไม่รองรับโครงสร้าง SaaS Business ที่เติบโตเร็ว</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: ARCHITECTURE & AUTHORIZATION IMPLEMENTATION (COMPACT MODE) -->
+        <section class="bg-white rounded-3xl shadow-lg p-6 md:p-10 border border-slate-100">
+            <div class="mb-8 text-center md:text-left">
+                <h2 class="text-2xl md:text-3xl font-bold text-indigo-800 mb-2">สถาปัตยกรรมและการจัดการสิทธิ์ (AuthZ Implementation)</h2>
+                <div class="w-16 h-1 bg-indigo-500 mb-4 mx-auto md:mx-0"></div>
+                <p class="text-slate-600 text-sm md:text-base">
+                    ใช้ <strong>Microsoft Entra</strong> ยืนยันตัวตน และ <strong>"Advanced Authorization Engine"</strong> บน AWS เพื่อจัดการสิทธิ์ระดับลึก
+                </p>
+            </div>
+
+            <!-- Architecture Diagram (Compact & One Line) -->
+            <div class="flex flex-col md:flex-row items-center justify-center gap-2">
+
+                <!-- Step 1: Identity -->
+                <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 text-center relative w-full md:w-1/4">
+                    <div class="absolute -top-2 -right-2 bg-indigo-500 text-white text-[10px] px-1.5 py-0.5 rounded-full shadow">1. AuthN</div>
+                    <div class="text-2xl mb-1">🛡️</div>
+                    <h4 class="font-bold text-slate-700 text-xs md:text-sm">Microsoft Entra</h4>
+                    <p class="text-[10px] text-slate-500 mt-1">Identity & App Roles</p>
+                </div>
+
+                <!-- Connector -->
+                <div class="flow-arrow-down">↓</div>
+                <div class="flow-arrow-right">➔</div>
+
+                <!-- Step 2: The Engine (Implementation Focus) -->
+                <div class="bg-indigo-600 p-3 rounded-lg shadow-lg text-center text-white relative w-full md:w-1/3 transform md:scale-105 z-10">
+                    <div class="absolute -top-2 -right-2 bg-yellow-400 text-yellow-900 text-[10px] font-bold px-1.5 py-0.5 rounded-full shadow">2. Core Logic</div>
+                    <div class="text-2xl mb-1">⚙️</div>
+                    <h4 class="font-bold text-xs md:text-sm">Advanced AuthZ Engine</h4>
+                    <p class="text-[10px] text-indigo-100 mt-1">AWS Lambda (Private VPC)</p>
+                    <div class="mt-2 flex justify-center gap-2">
+                        <span class="bg-white/20 px-1.5 py-0.5 rounded text-[9px]">Redis Cache</span>
+                        <span class="bg-white/20 px-1.5 py-0.5 rounded text-[9px]">RDS Policy</span>
+                    </div>
+                </div>
+
+                <!-- Connector -->
+                <div class="flow-arrow-down">↓</div>
+                <div class="flow-arrow-right">➔</div>
+
+                <!-- Step 3: Access -->
+                <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 text-center relative w-full md:w-1/4">
+                    <div class="absolute -top-2 -right-2 bg-emerald-500 text-white text-[10px] px-1.5 py-0.5 rounded-full shadow">3. Access</div>
+                    <div class="text-2xl mb-1">✅</div>
+                    <h4 class="font-bold text-slate-700 text-xs md:text-sm">Secure API</h4>
+                    <p class="text-[10px] text-slate-500 mt-1">Tenant Data Isolation</p>
+                </div>
+            </div>
+
+            <!-- Deep Dive Text -->
+            <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6 text-xs md:text-sm text-slate-600 bg-slate-50 p-4 rounded-xl">
+                <div>
+                    <h5 class="font-bold text-indigo-700 mb-1">📌 Implementation (AWS Side)</h5>
+                    <ul class="space-y-1 list-disc list-inside">
+                        <li><strong>Policy Store (RDS):</strong> เก็บกฎการเข้าถึงที่ซับซ้อน (Fine-grained rules)</li>
+                        <li><strong>Watcher (Redis):</strong> Cache สิทธิ์เพื่อความเร็วระดับมิลลิวินาที</li>
+                        <li><strong>Enforcer (Lambda):</strong> จุดตัดสินใจ (Decision Point) ก่อนเข้าถึงข้อมูล</li>
+                    </ul>
+                </div>
+                <div>
+                    <h5 class="font-bold text-indigo-700 mb-1">📌 Microsoft Entra Managed</h5>
+                    <ul class="space-y-1 list-disc list-inside">
+                        <li><strong>Identity:</strong> Login, MFA, Password Reset</li>
+                        <li><strong>App Roles:</strong> Basic Roles แนบมากับ Token</li>
+                        <li><strong>Risk Check:</strong> ตรวจจับการ Login ผิดปกติ (Conditional Access)</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: COST ANALYSIS & INFRASTRUCTURE -->
+        <section class="bg-slate-900 text-white rounded-3xl p-8 md:p-12 shadow-2xl relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-64 h-64 bg-indigo-600 rounded-full mix-blend-multiply filter blur-3xl opacity-20"></div>
+
+            <div class="md:flex gap-12 items-start relative z-10">
+                <div class="md:w-1/2 mb-8 md:mb-0">
+                    <h2 class="text-3xl font-bold mb-4">งบประมาณ (Optimized Budget)</h2>
+                    <p class="text-indigo-200 mb-6 text-sm">
+                        เราปรับลดสเปก Database เป็น Single-AZ เพื่อความคุ้มค่าในช่วงเริ่มต้น แต่ยังคงมีความปลอดภัยครบถ้วน (WAF + NAT Gateway)
+                    </p>
+
+                    <div class="space-y-4">
+                        <!-- Cost Item 1 -->
+                        <div class="bg-white/10 p-4 rounded-xl border border-white/10 flex justify-between items-center">
+                            <div>
+                                <h4 class="font-bold text-sm">AWS Infrastructure Stack</h4>
+                                <p class="text-[10px] text-indigo-300">RDS Single-AZ + Redis + NAT GW + WAF</p>
+                            </div>
+                            <div class="text-right">
+                                <span class="block font-bold text-xl text-yellow-400">~฿9,000</span>
+                                <span class="text-[10px] text-indigo-300">/ เดือน (Prod + Non-Prod)</span>
+                            </div>
+                        </div>
+
+                        <!-- Cost Item 2 -->
+                        <div class="bg-white/10 p-4 rounded-xl border border-white/10 flex justify-between items-center opacity-70">
+                            <div>
+                                <h4 class="font-bold text-sm">Microsoft Entra License</h4>
+                                <p class="text-[10px] text-indigo-300">Identity Provider (50,000 MAU)</p>
+                            </div>
+                            <div class="text-right">
+                                <span class="block font-bold text-xl text-emerald-400">฿0</span>
+                                <span class="text-[10px] text-indigo-300">/ เดือน</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4 p-3 bg-emerald-500/20 rounded-lg text-xs text-emerald-200 border border-emerald-500/30">
+                        *หมายเหตุ: ปรับลด RDS เป็น Single-AZ ช่วยประหยัดค่าใช้จ่ายได้ประมาณ 40% จากแผนเดิม
+                    </div>
+                </div>
+
+                <div class="md:w-1/2 bg-white/10 p-6 rounded-xl backdrop-blur-md border border-white/10">
+                    <h3 class="text-center text-sm font-bold text-indigo-200 mb-4">Cost Distribution (Optimized)</h3>
+                    <div class="chart-container" style="height: 250px;">
+                        <canvas id="costChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: TECHNOLOGY COMPARISON (RADAR CHART) -->
+        <section>
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold text-slate-800 mb-4">ทำไมถึงควรใช้ Microsoft Entra?</h2>
+                <p class="text-slate-600 max-w-2xl mx-auto">
+                    เปรียบเทียบประสิทธิภาพระหว่าง Microsoft Entra กับคู่แข่งสำคัญในตลาด (Keycloak, Auth0, AWS Cognito)
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Chart Container -->
+                <div class="bg-white p-6 rounded-xl shadow-lg border border-slate-100 flex flex-col justify-center items-center">
+                    <h3 class="text-sm font-bold text-slate-500 mb-4 uppercase">Feature & Value Matrix</h3>
+                    <div class="chart-container">
+                        <canvas id="radarChart"></canvas>
+                    </div>
+                    <div class="mt-4 flex flex-wrap justify-center gap-3 text-[10px] text-slate-500">
+                        <span class="flex items-center"><span class="w-2 h-2 bg-indigo-600 rounded-full mr-1"></span> Entra</span>
+                        <span class="flex items-center"><span class="w-2 h-2 bg-rose-400 rounded-full mr-1"></span> Auth0</span>
+                        <span class="flex items-center"><span class="w-2 h-2 bg-slate-400 rounded-full mr-1"></span> Cognito</span>
+                        <span class="flex items-center"><span class="w-2 h-2 bg-emerald-400 rounded-full mr-1"></span> Keycloak</span>
+                    </div>
+                </div>
+
+                <!-- Analysis Text -->
+                <div class="space-y-4">
+                    <div class="bg-indigo-50 p-4 rounded-lg border-l-4 border-indigo-600">
+                        <h4 class="font-bold text-indigo-900">🏆 Microsoft Entra (Winner)</h4>
+                        <p class="text-xs text-indigo-800 mt-1">
+                            สมดุลที่สุดทั้งความปลอดภัย (Security), การจัดการผู้ใช้งาน (User Flow) และความคุ้มค่า (Free 50k Users) เหนือกว่าคู่แข่งในภาพรวม
+                        </p>
+                    </div>
+
+                    <div class="bg-white p-3 rounded-lg border border-slate-200 hover:border-rose-300 transition">
+                        <div class="flex justify-between items-center mb-1">
+                            <h4 class="font-bold text-slate-700 text-sm">vs Auth0</h4>
+                            <span class="text-[10px] text-rose-500 font-bold">Cost Issue</span>
+                        </div>
+                        <p class="text-[10px] text-slate-500">
+                            Auth0 ใช้งานง่ายสุดแต่แพงมากเมื่อสเกล Google ดีแต่ง่ายเกินไปสำหรับการทำ Enterprise B2B
+                        </p>
+                    </div>
+
+                    <div class="bg-white p-3 rounded-lg border border-slate-200 hover:border-slate-400 transition">
+                        <div class="flex justify-between items-center mb-1">
+                            <h4 class="font-bold text-slate-700 text-sm">vs AWS Cognito</h4>
+                            <span class="text-[10px] text-slate-500 font-bold">UI Issue</span>
+                        </div>
+                        <p class="text-[10px] text-slate-500">
+                            ถูกและ Native กับ AWS แต่ปรับแต่งหน้าจอ Login (UI) ได้ยากมาก และจัดการ Tenant ซับซ้อนกว่า
+                        </p>
+                    </div>
+
+                    <div class="bg-white p-3 rounded-lg border border-slate-200 hover:border-emerald-400 transition">
+                        <div class="flex justify-between items-center mb-1">
+                            <h4 class="font-bold text-slate-700 text-sm">vs Keycloak</h4>
+                            <span class="text-[10px] text-emerald-600 font-bold">Maintenance Heavy</span>
+                        </div>
+                        <p class="text-[10px] text-slate-500">
+                            ฟรีและยืดหยุ่นสุด แต่ต้องแบกรับภาระดูแล Server/Patch เองทั้งหมด (High Maintenance)
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: IMPLEMENTATION TIMELINE (GANTT) -->
+        <section>
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold text-slate-800 mb-4">แผนการดำเนินงาน (Timeline)</h2>
+                <p class="text-slate-600">ระยะเวลาโครงการรวม 10 สัปดาห์</p>
+            </div>
+
+            <div class="max-w-4xl mx-auto bg-white p-6 rounded-xl shadow-lg border border-slate-100">
+                <div class="chart-container">
+                    <canvas id="timelineChart"></canvas>
+                </div>
+                <div class="mt-6 grid grid-cols-3 gap-4 text-center text-xs">
+                    <div class="p-2 bg-indigo-50 rounded text-indigo-700 font-bold">Phase 1: Design (2 Wks)</div>
+                    <div class="p-2 bg-sky-50 rounded text-sky-700 font-bold">Phase 2: Config & AuthZ (4 Wks)</div>
+                    <div class="p-2 bg-emerald-50 rounded text-emerald-700 font-bold">Phase 3: Pilot (4 Wks)</div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="text-center text-slate-400 py-8 text-sm">
+        &copy; 2025 Multi-Tenant IAM Project Proposal. Confidential.
+    </footer>
+
+    <!-- Chart Scripts -->
+    <script>
+        // Shared Config
+        Chart.defaults.font.family = "'Noto Sans Thai', sans-serif";
+        Chart.defaults.color = '#64748B';
+
+        // 1. Tooltip Callback & Label Wrapping
+        const tooltipConfig = {
+            callbacks: {
+                title: function(tooltipItems) {
+                    const item = tooltipItems[0];
+                    let label = item.chart.data.labels[item.dataIndex];
+                    if (Array.isArray(label)) {
+                        return label.join(' ');
+                    } else {
+                        return label;
+                    }
+                }
+            }
+        };
+
+        function splitLabel(label) {
+            if (label.length > 16) {
+                const words = label.split(' ');
+                const lines = [];
+                let currentLine = words[0];
+                for (let i = 1; i < words.length; i++) {
+                    if (currentLine.length + 1 + words[i].length <= 16) {
+                        currentLine += ' ' + words[i];
+                    } else {
+                        lines.push(currentLine);
+                        currentLine = words[i];
+                    }
+                }
+                lines.push(currentLine);
+                return lines;
+            }
+            return label;
+        }
+
+        // 2. Radar Chart: Tech Comparison (Full Spectrum)
+        const radarCtx = document.getElementById('radarChart').getContext('2d');
+        const radarLabelsRaw = ['Cost Efficiency', 'Security Features', 'Ease of Maintenance', 'Scalability', 'Dev Experience'];
+        const radarLabels = radarLabelsRaw.map(splitLabel);
+
+        new Chart(radarCtx, {
+            type: 'radar',
+            data: {
+                labels: radarLabels,
+                datasets: [
+                    {
+                        label: 'Microsoft Entra',
+                        data: [5, 5, 5, 5, 4], // Balanced Winner
+                        backgroundColor: 'rgba(79, 70, 229, 0.2)', // Indigo
+                        borderColor: '#4F46E5',
+                        pointBackgroundColor: '#4F46E5',
+                        borderWidth: 2
+                    },
+                    {
+                        label: 'Auth0',
+                        data: [2, 5, 5, 5, 5], // Expensive but good
+                        borderColor: '#FB7185', // Rose
+                        pointBackgroundColor: '#FB7185',
+                        borderDash: [5, 5],
+                        fill: false
+                    },
+                    {
+                        label: 'AWS Cognito',
+                        data: [5, 3, 4, 4, 3], // Cheap but rigid UI
+                        borderColor: '#94A3B8', // Slate
+                        pointBackgroundColor: '#94A3B8',
+                        borderDash: [2, 2],
+                        fill: false
+                    },
+                    {
+                        label: 'Keycloak',
+                        data: [5, 4, 1, 3, 2], // Hard to maintain
+                        borderColor: '#10B981', // Emerald
+                        pointBackgroundColor: '#10B981',
+                        borderDash: [10, 5],
+                        fill: false
+                    }
+                ]
+            },
+            options: {
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        angleLines: { color: '#E2E8F0' },
+                        grid: { color: '#E2E8F0' },
+                        pointLabels: { font: { size: 10, weight: 'bold' }, color: '#475569' },
+                        suggestedMin: 0,
+                        suggestedMax: 5,
+                        ticks: { display: false, stepSize: 1 }
+                    }
+                },
+                plugins: {
+                    legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, font: {size: 10} } },
+                    tooltip: tooltipConfig
+                }
+            }
+        });
+
+        // 3. Doughnut Chart: Cost Distribution (REVISED for Single-AZ)
+        const costCtx = document.getElementById('costChart').getContext('2d');
+        const costLabelsRaw = ['Network/Security (NAT+WAF)', 'RDS (Single-AZ)', 'Redis Cache', 'Compute (Lambda)'];
+        const costLabels = costLabelsRaw.map(splitLabel);
+
+        new Chart(costCtx, {
+            type: 'doughnut',
+            data: {
+                labels: costLabels,
+                datasets: [{
+                    data: [40, 25, 20, 15], // NAT+WAF is now the biggest chunk
+                    backgroundColor: [
+                        '#F43F5E', // Rose (Network)
+                        '#3B82F6', // Blue (DB)
+                        '#F59E0B', // Amber (Redis)
+                        '#6366F1', // Indigo (Compute)
+                    ],
+                    borderWidth: 0,
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'right', labels: { color: '#E2E8F0', font: { size: 10 } } },
+                    tooltip: tooltipConfig
+                }
+            }
+        });
+
+        // 4. Timeline Chart (Gantt style using Bar)
+        const timelineCtx = document.getElementById('timelineChart').getContext('2d');
+
+        new Chart(timelineCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Phase 1: Design', 'Phase 2: AuthZ Dev', 'Phase 3: Pilot'].map(splitLabel),
+                datasets: [
+                    {
+                        // Invisible offset
+                        data: [0, 2, 6],
+                        backgroundColor: 'transparent',
+                        borderWidth: 0,
+                        barPercentage: 0.5
+                    },
+                    {
+                        // Actual Duration
+                        label: 'Duration (Weeks)',
+                        data: [2, 4, 4],
+                        backgroundColor: [
+                            '#4F46E5', // Indigo
+                            '#0EA5E9', // Sky
+                            '#10B981'  // Emerald
+                        ],
+                        borderRadius: 6,
+                        barPercentage: 0.5
+                    }
+                ]
+            },
+            options: {
+                indexAxis: 'y',
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            title: tooltipConfig.callbacks.title,
+                            label: function(context) {
+                                if (context.datasetIndex === 0) return '';
+                                return ` ระยะเวลา: ${context.raw} สัปดาห์`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        stacked: true,
+                        grid: { color: '#F1F5F9' },
+                        title: { display: true, text: 'Timeline (Weeks)' },
+                        min: 0,
+                        max: 10
+                    },
+                    y: {
+                        stacked: true,
+                        grid: { display: false },
+                        ticks: { font: { weight: 'bold' } }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

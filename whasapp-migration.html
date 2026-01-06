@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heroku to AWS Migration Project</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 650px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 380px;
+            max-height: 450px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+    </style>
+    <!--
+    Palette Selection: Vibrant Tech
+    Primary: Blue-800 (#1e40af)
+    Secondary: Cyan-500 (#06b6d4)
+    Accent: Amber-500 (#f59e0b)
+    Danger: Red-500 (#ef4444)
+    Header: White (#ffffff)
+    -->
+    <!--
+    Plan Summary:
+    1. Update Header: Significantly enlarge the logo size for better visibility.
+    2. Infrastructure Solutions Compared:
+       - Current (SPOF Risk): Heroku + Internal Proxy
+       - Heroku Fix A: Heroku + QuotaGuard ($570 + $110 = $680)
+       - Heroku Fix B: Heroku Private Space ($570 + $1000 = $1,570)
+       - AWS Solution A: AWS ECS (Recommended)
+       - AWS Solution B: AWS EKS
+    3. Added Timeline Section: 5 Phases (6-7 weeks total) implemented with CSS.
+    4. Scoring Logic: Detailed comparison of the two Heroku fixes vs AWS.
+    5. Costs: Updated with 1 USD = 35 THB rate.
+    6. Constraints: NO SVG, NO MERMAID JS used.
+    -->
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <!-- Header Section with Enlarged Logo -->
+    <header class="bg-white border-b border-slate-200 p-6 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
+            <div class="text-center md:text-left">
+                <h1 class="text-2xl md:text-3xl font-extrabold text-blue-900 mb-1">WHASapp Migration Strategy</h1>
+                <h2 class="text-lg font-semibold text-slate-500 uppercase tracking-wide">Heroku Fixes vs. AWS Migration</h2>
+            </div>
+            <div class="flex-shrink-0">
+                <img src="https://assets.wha-digital.com/images/WHA_DG.png" alt="WHA Digital Logo" class="h-16 md:h-24 w-auto object-contain">
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto p-6 space-y-12">
+
+        <!-- Executive Summary Section -->
+        <section>
+            <div class="text-center mb-8">
+                <div class="inline-block bg-blue-100 text-blue-700 px-4 py-1 rounded-full text-sm font-bold mb-4 uppercase tracking-wider">Strategy Overview</div>
+                <h3 class="text-3xl font-bold text-blue-900 mb-4">ทำไมต้องย้ายไป AWS?</h3>
+                <p class="text-lg text-slate-600 max-w-4xl mx-auto">
+                    ถึงแม้ Heroku จะมีทางเลือกในการแก้ปัญหา Network (QuotaGuard หรือ Private Space) แต่ทุกทางเลือกล้วนมี <strong>"จุดเปราะบาง"</strong> หรือ <strong>"ต้นทุนที่สูงเกินความจำเป็น"</strong> เมื่อเทียบกับมาตรฐาน AWS Cloud ขององค์กร
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white p-6 rounded-xl shadow-md border-t-4 border-cyan-500 hover:shadow-lg transition-shadow">
+                    <div class="text-3xl mb-3 text-cyan-600 font-bold">Security Policy</div>
+                    <h4 class="text-lg font-bold mb-2 text-slate-800">Unified Compliance</h4>
+                    <p class="text-sm text-slate-500">รวมศูนย์ความปลอดภัยเข้ากับมาตรฐานหลักของบริษัทที่อยู่บน AWS อยู่แล้ว</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-md border-t-4 border-amber-500 hover:shadow-lg transition-shadow">
+                    <div class="text-3xl mb-3 text-amber-600 font-bold">Risk Management</div>
+                    <h4 class="text-lg font-bold mb-2 text-slate-800">Native Networking</h4>
+                    <p class="text-sm text-slate-500">ตัดวงจร SPOF ของ Proxy Server (ทั้ง Internal และ QuotaGuard) ด้วย AWS VPC</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-md border-t-4 border-blue-600 hover:shadow-lg transition-shadow">
+                    <div class="text-3xl mb-3 text-blue-700 font-bold">Scalability</div>
+                    <h4 class="text-lg font-bold mb-2 text-slate-800">Scale without Overhead</h4>
+                    <p class="text-sm text-slate-500">ประหยัดกว่าการอัปเกรด Private Space ถึง 50% แต่ได้ความสามารถที่มากกว่า</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Current Problem Analysis -->
+        <section class="bg-red-50 border border-red-200 rounded-2xl p-8 shadow-sm">
+            <div class="flex flex-col md:flex-row items-center gap-8">
+                <div class="md:w-1/4 text-center">
+                    <div class="text-7xl mb-4 text-red-500">⚙️</div>
+                    <h3 class="text-2xl font-bold text-red-700">Heroku Fixes Analysis</h3>
+                </div>
+                <div class="md:w-3/4">
+                    <h4 class="text-xl font-bold text-red-800 mb-4">ทางเลือกในการแก้ปัญหา Network บน Heroku</h4>
+                    <div class="space-y-4">
+                        <div class="bg-white p-4 rounded-lg border border-red-100 shadow-sm">
+                            <h5 class="font-bold text-red-600 mb-1">วิธีที่ 1: QuotaGuard Add-on (+$110/mo)</h5>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                <strong>ผลลัพธ์:</strong> มี Static IP แต่ยังคงเป็นสถาปัตยกรรม Proxy ซึ่งเป็น <strong>Single Point of Failure (SPOF)</strong> หากระบบล่ม WHASapp จะติดต่อภายนอกไม่ได้ทันที
+                            </p>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg border border-amber-100 shadow-sm">
+                            <h5 class="font-bold text-amber-600 mb-1">วิธีที่ 2: Heroku Private Space (+$1,000/mo)</h5>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                <strong>ผลลัพธ์:</strong> แก้ปัญหา SPOF ได้ แต่ <strong>ต้นทุนจะสูงขึ้นมาก ($1,570/mo)</strong> สูงกว่า AWS เกือบ 2 เท่า โดยที่ยังไม่ได้มาตรฐานการจัดการสิทธิ์ (IAM) แบบรวมศูนย์
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Security Alignment Section -->
+        <section class="space-y-8">
+            <div class="text-center">
+                <h3 class="text-2xl font-bold text-blue-900">เกณฑ์การประเมินมาตรฐานองค์กร (Scoring Criteria)</h3>
+                <p class="text-slate-600">วิเคราะห์เชิงเปรียบเทียบจากเกณฑ์ไอทีส่วนกลาง (Score 1-5)</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+                <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-100">
+                    <h4 class="text-center font-bold text-slate-500 mb-4">Technical Capability Radar</h4>
+                    <div class="chart-container">
+                        <canvas id="securityRadarChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-md border border-slate-100 overflow-hidden text-xs md:text-sm">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-800 text-white">
+                                <th class="p-3">มิติที่ประเมิน</th>
+                                <th class="p-3">เกณฑ์การให้คะแนน (Scoring Logic)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            <tr>
+                                <td class="p-3 font-bold text-blue-800 bg-slate-50 w-1/3">Reliability (No SPOF)</td>
+                                <td class="p-3 leading-relaxed">
+                                    <span class="text-blue-600 font-bold">AWS 5:</span> Managed HA 99.99%<br>
+                                    <span class="text-amber-600 font-bold">H. Private 4:</span> มีความเสถียรในตัวสูง<br>
+                                    <span class="text-red-500 font-bold">H. QuotaGuard 1:</span> พึ่งพา Proxy ตัวเดียว
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-bold text-blue-800 bg-slate-50">Network Compliance</td>
+                                <td class="p-3 leading-relaxed">
+                                    <span class="text-blue-600 font-bold">AWS 5:</span> Native VPC องค์กร 100%<br>
+                                    <span class="text-amber-600 font-bold">H. Private 4:</span> มี Network แยกส่วนแต่จัดการยาก<br>
+                                    <span class="text-red-500 font-bold">H. QuotaGuard 1:</span> ผิดมาตรฐานความปลอดภัย
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-bold text-blue-800 bg-slate-50">Unified IAM Control</td>
+                                <td class="p-3 leading-relaxed">
+                                    <span class="text-blue-600 font-bold">AWS 5:</span> ใช้ระบบ IAM นโยบายบริษัท<br>
+                                    <span class="text-amber-600 font-bold">H. Private 3:</span> จัดการสิทธิ์ได้แต่ไม่รวมศูนย์<br>
+                                    <span class="text-red-500 font-bold">H. QuotaGuard 2:</span> จัดการสิทธิ์แยกส่วน
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-bold text-blue-800 bg-slate-50">Cost Efficiency</td>
+                                <td class="p-3 leading-relaxed">
+                                    <span class="text-blue-600 font-bold">AWS 5:</span> จ่ายตามจริง ประสิทธิภาพสูงสุด<br>
+                                    <span class="text-amber-600 font-bold">H. Private 1:</span> จ่ายแพงเกินความจำเป็น<br>
+                                    <span class="text-red-500 font-bold">H. QuotaGuard 3:</span> ราคาปานกลางแต่มีความเสี่ยง
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Timeline Section -->
+        <section class="space-y-8">
+            <div class="text-center">
+                <h3 class="text-2xl font-bold text-blue-900">แผนการดำเนินงาน (Migration Timeline)</h3>
+                <p class="text-slate-600 italic">ระยะเวลาประมาณ 6-7 สัปดาห์ เพื่อความมั่นใจในความถูกต้องของข้อมูลและระบบ</p>
+            </div>
+
+            <div class="relative max-w-4xl mx-auto px-4">
+                <!-- Vertical Line (CSS) -->
+                <div class="absolute left-1/2 transform -translate-x-1/2 h-full w-1 bg-blue-200 hidden md:block"></div>
+
+                <div class="space-y-12">
+                    <!-- Phase 1 -->
+                    <div class="flex flex-col md:flex-row items-center justify-between w-full">
+                        <div class="w-full md:w-[45%] bg-white p-5 rounded-xl shadow-md border-r-4 border-cyan-500 text-right">
+                            <h4 class="font-bold text-blue-900">ระยะที่ 1: Assessment & Planning</h4>
+                            <p class="text-xs text-slate-500 mt-1">วิเคราะห์ระบบเดิม วางแผน Architecture และประเมินค่าใช้จ่ายเชิงลึก</p>
+                        </div>
+                        <div class="z-10 bg-cyan-500 text-white w-10 h-10 rounded-full flex items-center justify-center font-bold shadow-lg my-4 md:my-0">1</div>
+                        <div class="w-full md:w-[45%] text-left md:pl-4">
+                            <span class="bg-cyan-100 text-cyan-700 px-3 py-1 rounded-full text-xs font-bold">สัปดาห์ที่ 1</span>
+                        </div>
+                    </div>
+
+                    <!-- Phase 2 -->
+                    <div class="flex flex-col md:flex-row-reverse items-center justify-between w-full">
+                        <div class="w-full md:w-[45%] bg-white p-5 rounded-xl shadow-md border-l-4 border-blue-600 text-left">
+                            <h4 class="font-bold text-blue-900">ระยะที่ 2: Infrastructure Setup</h4>
+                            <p class="text-xs text-slate-500 mt-1">สร้างสภาพแวดล้อมบน AWS (VPC, IAM, RDS) ตามมาตรฐาน Security</p>
+                        </div>
+                        <div class="z-10 bg-blue-600 text-white w-10 h-10 rounded-full flex items-center justify-center font-bold shadow-lg my-4 md:my-0">2</div>
+                        <div class="w-full md:w-[45%] text-right md:pr-4">
+                            <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-bold">สัปดาห์ที่ 2-3</span>
+                        </div>
+                    </div>
+
+                    <!-- Phase 3 -->
+                    <div class="flex flex-col md:flex-row items-center justify-between w-full">
+                        <div class="w-full md:w-[45%] bg-white p-5 rounded-xl shadow-md border-r-4 border-blue-800 text-right">
+                            <h4 class="font-bold text-blue-900">ระยะที่ 3: Migration & Testing</h4>
+                            <p class="text-xs text-slate-500 mt-1">ทดลองย้ายข้อมูลไป Staging ทดสอบระบบ (UAT) และ Load Test</p>
+                        </div>
+                        <div class="z-10 bg-blue-800 text-white w-10 h-10 rounded-full flex items-center justify-center font-bold shadow-lg my-4 md:my-0">3</div>
+                        <div class="w-full md:w-[45%] text-left md:pl-4">
+                            <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-xs font-bold">สัปดาห์ที่ 4-5</span>
+                        </div>
+                    </div>
+
+                    <!-- Phase 4 -->
+                    <div class="flex flex-col md:flex-row-reverse items-center justify-between w-full">
+                        <div class="w-full md:w-[45%] bg-white p-5 rounded-xl shadow-md border-l-4 border-amber-500 text-left">
+                            <h4 class="font-bold text-blue-900">ระยะที่ 4: Production Cutover</h4>
+                            <p class="text-xs text-slate-500 mt-1">สิงค์ข้อมูลจริง ตัดระบบ DNS ชี้ไปยัง AWS (Minimal Down-time)</p>
+                        </div>
+                        <div class="z-10 bg-amber-500 text-white w-10 h-10 rounded-full flex items-center justify-center font-bold shadow-lg my-4 md:my-0">4</div>
+                        <div class="w-full md:w-[45%] text-right md:pr-4">
+                            <span class="bg-amber-100 text-amber-700 px-3 py-1 rounded-full text-xs font-bold">2 วัน</span>
+                        </div>
+                    </div>
+
+                    <!-- Phase 5 -->
+                    <div class="flex flex-col md:flex-row items-center justify-between w-full">
+                        <div class="w-full md:w-[45%] bg-white p-5 rounded-xl shadow-md border-r-4 border-green-600 text-right">
+                            <h4 class="font-bold text-blue-900">ระยะที่ 5: Monitoring</h4>
+                            <p class="text-xs text-slate-500 mt-1">เฝ้าระวังประสิทธิภาพหลังขึ้นจริง และส่งมอบงานให้ทีมผู้ดูแล</p>
+                        </div>
+                        <div class="z-10 bg-green-600 text-white w-10 h-10 rounded-full flex items-center justify-center font-bold shadow-lg my-4 md:my-0">5</div>
+                        <div class="w-full md:w-[45%] text-left md:pl-4">
+                            <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-bold">สัปดาห์สุดท้าย</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cost Analysis Section -->
+        <section class="bg-white p-8 rounded-2xl shadow-lg border border-slate-100">
+            <div class="flex flex-col md:flex-row gap-10">
+                <div class="md:w-1/3">
+                    <h3 class="text-2xl font-bold text-blue-900 mb-4">การวิเคราะห์ต้นทุน (Cost Analysis)</h3>
+                    <p class="text-slate-600 mb-6 leading-relaxed">
+                        การย้ายมา AWS ช่วยประหยัดงบประมาณได้มากกว่าการพยายามอัปเกรด Heroku ให้ปลอดภัย (อัตราแลกเปลี่ยน $1 = 35 บาท)
+                    </p>
+                    <div class="space-y-4">
+                        <div class="p-3 rounded-lg border border-red-200 bg-red-50 flex justify-between items-center">
+                            <div>
+                                <span class="text-red-700 font-bold block">Heroku Private Space</span>
+                                <span class="text-[10px] text-red-600 font-bold uppercase">$1,570 (High Cost)</span>
+                            </div>
+                            <span class="font-bold text-red-800">฿54,950</span>
+                        </div>
+                        <div class="p-3 rounded-lg border border-blue-200 bg-blue-50 flex justify-between items-center">
+                            <div>
+                                <span class="text-blue-700 font-bold block">AWS EKS (Enterprise)</span>
+                                <span class="text-[10px] text-blue-600 font-bold uppercase">$1,239 (Full Control)</span>
+                            </div>
+                            <span class="font-bold text-blue-700">฿43,397</span>
+                        </div>
+                        <div class="p-3 rounded-lg border border-cyan-200 bg-cyan-50 flex justify-between items-center">
+                            <div>
+                                <span class="text-cyan-700 font-bold block">AWS ECS (Recommended)</span>
+                                <span class="text-[10px] text-cyan-600 font-bold uppercase">$777 (Best Value)</span>
+                            </div>
+                            <span class="font-bold text-cyan-700">฿27,225</span>
+                        </div>
+                        <div class="p-3 rounded-lg border border-slate-200 bg-slate-50 flex justify-between items-center">
+                            <div>
+                                <span class="text-slate-600 font-bold block">Heroku + QuotaGuard</span>
+                                <span class="text-[10px] text-slate-500 font-bold uppercase">$680 (Current)</span>
+                            </div>
+                            <span class="font-bold text-slate-800">฿23,800</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="md:w-2/3">
+                    <div class="chart-container">
+                        <canvas id="costComparisonChart"></canvas>
+                    </div>
+                    <p class="text-center text-xs text-slate-400 mt-4 italic font-bold">"Heroku Private Space แพงกว่า AWS ECS ถึง 100% แต่มีความยืดหยุ่นน้อยกว่า"</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="bg-slate-900 text-slate-400 p-10 rounded-t-3xl mt-12 text-center">
+            <div class="max-w-2xl mx-auto">
+                <h4 class="text-white font-bold mb-4 italic uppercase">"From Brittle Proxies to Enterprise Resilience"</h4>
+                <div class="flex justify-center gap-6 text-xs uppercase tracking-widest font-bold">
+                    <span class="text-cyan-400">Standard</span>
+                    <span class="text-blue-400">Security</span>
+                    <span class="text-amber-400">Reliability</span>
+                </div>
+            </div>
+        </footer>
+
+    </main>
+
+    <script>
+        function formatLabel(str) {
+            const words = str.split(' ');
+            const lines = [];
+            let currentLine = words[0];
+            for (let i = 1; i < words.length; i++) {
+                if ((currentLine + " " + words[i]).length <= 16) {
+                    currentLine += " " + words[i];
+                } else {
+                    lines.push(currentLine);
+                    currentLine = words[i];
+                }
+            }
+            lines.push(currentLine);
+            return lines;
+        }
+
+        const commonTooltipConfig = {
+            callbacks: {
+                title: function(tooltipItems) {
+                    const item = tooltipItems[0];
+                    let label = item.chart.data.labels[item.dataIndex];
+                    return Array.isArray(label) ? label.join(' ') : label;
+                }
+            }
+        };
+
+        // 1. Radar Chart
+        new Chart(document.getElementById('securityRadarChart'), {
+            type: 'radar',
+            data: {
+                labels: [
+                    formatLabel('Reliability (No SPOF)'),
+                    formatLabel('Network Compliance'),
+                    formatLabel('Unified IAM Control'),
+                    formatLabel('Cost Efficiency'),
+                    formatLabel('Audit & Logs')
+                ],
+                datasets: [{
+                    label: 'AWS Cloud (Standard)',
+                    data: [5, 5, 5, 5, 5],
+                    backgroundColor: 'rgba(30, 64, 175, 0.2)',
+                    borderColor: '#1e40af',
+                    pointBackgroundColor: '#1e40af',
+                    borderWidth: 3
+                }, {
+                    label: 'H. Private Space',
+                    data: [4, 4, 3, 1, 3],
+                    backgroundColor: 'rgba(245, 158, 11, 0.2)',
+                    borderColor: '#f59e0b',
+                    pointBackgroundColor: '#f59e0b',
+                    borderWidth: 2
+                }, {
+                    label: 'H. QuotaGuard (Current)',
+                    data: [1, 1, 2, 3, 2],
+                    backgroundColor: 'rgba(239, 68, 68, 0.2)',
+                    borderColor: '#ef4444',
+                    pointBackgroundColor: '#ef4444',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { r: { suggestedMin: 0, suggestedMax: 5, ticks: { display: false } } },
+                plugins: { legend: { position: 'bottom' }, tooltip: commonTooltipConfig }
+            }
+        });
+
+        // 2. Bar Chart
+        new Chart(document.getElementById('costComparisonChart'), {
+            type: 'bar',
+            data: {
+                labels: [
+                    formatLabel('Heroku QuotaGuard'),
+                    formatLabel('AWS ECS Base'),
+                    formatLabel('AWS EKS Base'),
+                    formatLabel('Heroku Private Space')
+                ],
+                datasets: [{
+                    label: 'Monthly Cost (THB)',
+                    data: [23800, 27225.10, 43397.20, 54950],
+                    backgroundColor: ['#94a3b8', '#06b6d4', '#1e40af', '#ef4444'],
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false }, tooltip: commonTooltipConfig },
+                scales: {
+                    y: { beginAtZero: true, title: { display: true, text: 'THB / mo' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
