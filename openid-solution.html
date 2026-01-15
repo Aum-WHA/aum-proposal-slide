@@ -162,7 +162,7 @@
                     <div class="absolute -top-2 -right-2 bg-yellow-400 text-yellow-900 text-[10px] font-bold px-1.5 py-0.5 rounded-full shadow">2. Core Logic</div>
                     <div class="text-2xl mb-1">⚙️</div>
                     <h4 class="font-bold text-xs md:text-sm">Advanced AuthZ Engine</h4>
-                    <p class="text-[10px] text-indigo-100 mt-1">AWS Lambda (Private VPC)</p>
+                    <p class="text-[10px] text-indigo-100 mt-1">AWS ECS Fargate (Private VPC)</p>
                     <div class="mt-2 flex justify-center gap-2">
                         <span class="bg-white/20 px-1.5 py-0.5 rounded text-[9px]">Redis Cache</span>
                         <span class="bg-white/20 px-1.5 py-0.5 rounded text-[9px]">RDS Policy</span>
@@ -189,7 +189,7 @@
                     <ul class="space-y-1 list-disc list-inside">
                         <li><strong>Policy Store (RDS):</strong> เก็บกฎการเข้าถึงที่ซับซ้อน (Fine-grained rules)</li>
                         <li><strong>Watcher (Redis):</strong> Cache สิทธิ์เพื่อความเร็วระดับมิลลิวินาที</li>
-                        <li><strong>Enforcer (Lambda):</strong> จุดตัดสินใจ (Decision Point) ก่อนเข้าถึงข้อมูล</li>
+                        <li><strong>Enforcer (ECS Fargate):</strong> จุดตัดสินใจ (Decision Point) ก่อนเข้าถึงข้อมูล</li>
                     </ul>
                 </div>
                 <div>
@@ -211,7 +211,7 @@
                 <div class="md:w-1/2 mb-8 md:mb-0">
                     <h2 class="text-3xl font-bold mb-4">งบประมาณ (Optimized Budget)</h2>
                     <p class="text-indigo-200 mb-6 text-sm">
-                        เราปรับลดสเปก Database เป็น Single-AZ เพื่อความคุ้มค่าในช่วงเริ่มต้น แต่ยังคงมีความปลอดภัยครบถ้วน (WAF + NAT Gateway)
+                        ใช้ ECS Fargate แบบ Optimized (Spot + Reserved) และ RDS Single-AZ เพื่อความคุ้มค่า พร้อมความปลอดภัยครบถ้วน (WAF + NAT Gateway) ในงบไม่เกิน ฿30,000/เดือน
                     </p>
 
                     <div class="space-y-4">
@@ -219,7 +219,7 @@
                         <div class="bg-white/10 p-4 rounded-xl border border-white/10 flex justify-between items-center">
                             <div>
                                 <h4 class="font-bold text-sm">AWS Infrastructure Stack</h4>
-                                <p class="text-[10px] text-indigo-300">RDS Single-AZ + Redis + NAT GW + WAF</p>
+                                <p class="text-[10px] text-indigo-300">RDS Single-AZ + Redis + ECS Fargate (Optimized) + NAT GW + WAF</p>
                             </div>
                             <div class="text-right">
                                 <span class="block font-bold text-xl text-yellow-400">~฿30,000</span>
@@ -240,7 +240,7 @@
                         </div>
                     </div>
                     <div class="mt-4 p-3 bg-emerald-500/20 rounded-lg text-xs text-emerald-200 border border-emerald-500/30">
-                        *หมายเหตุ: ปรับลด RDS เป็น Single-AZ ช่วยประหยัดค่าใช้จ่ายได้ประมาณ 40% จากแผนเดิม
+                        *หมายเหตุ: ใช้ ECS Fargate โดย optimize ด้วย Spot Instances + Reserved Capacity ช่วงเวลาที่มี traffic ต่ำ ทำให้ได้ความเสถียรของ ECS แต่ราคาอยู่ในงบ ~฿30,000/เดือน
                     </div>
                 </div>
 
@@ -447,9 +447,9 @@
             }
         });
 
-        // 3. Doughnut Chart: Cost Distribution (REVISED for Single-AZ)
+        // 3. Doughnut Chart: Cost Distribution (Optimized ECS)
         const costCtx = document.getElementById('costChart').getContext('2d');
-        const costLabelsRaw = ['Network/Security (NAT+WAF)', 'RDS (Single-AZ)', 'Redis Cache', 'Compute (Lambda)'];
+        const costLabelsRaw = ['Network/Security (NAT+WAF)', 'RDS (Single-AZ)', 'ECS Fargate (Spot)', 'Redis Cache'];
         const costLabels = costLabelsRaw.map(splitLabel);
 
         new Chart(costCtx, {
@@ -457,12 +457,12 @@
             data: {
                 labels: costLabels,
                 datasets: [{
-                    data: [40, 25, 20, 15], // NAT+WAF is now the biggest chunk
+                    data: [35, 30, 20, 15], // Optimized with Spot instances
                     backgroundColor: [
                         '#F43F5E', // Rose (Network)
                         '#3B82F6', // Blue (DB)
+                        '#6366F1', // Indigo (ECS Compute)
                         '#F59E0B', // Amber (Redis)
-                        '#6366F1', // Indigo (Compute)
                     ],
                     borderWidth: 0,
                     hoverOffset: 4
