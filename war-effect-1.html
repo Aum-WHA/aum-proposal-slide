@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WHA Tech Stack: Platform Footprint & DR Analysis (Single AZ Baseline)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Prompt:wght@300;400;500;700&display=swap');
+        body {
+            font-family: 'Prompt', 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        .ci-blue-text { color: #007dc5; }
+        .ci-blue-bg { background-color: #007dc5; }
+        .ci-blue-border { border-color: #007dc5; }
+
+        .ci-red-text { color: #d7182a; }
+        .ci-red-bg { background-color: #d7182a; }
+        .ci-red-border { border-color: #d7182a; }
+
+        .content-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        }
+        .text-gradient {
+            background: linear-gradient(90deg, #007dc5, #d7182a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .glow-effect-red {
+            box-shadow: 0 0 15px rgba(215, 24, 42, 0.15);
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen pb-12">
+
+    <nav class="sticky top-0 z-50 bg-white border-b border-slate-200 p-4 shadow-sm">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <h1 class="font-bold text-lg md:text-xl tracking-wider ci-blue-text">WHA TECH RESILIENCE</h1>
+            <div class="text-xs md:text-sm font-medium text-slate-500">Baseline: Single AZ (Cost Optimized)</div>
+        </div>
+    </nav>
+
+    <header class="max-w-7xl mx-auto px-4 py-16 text-center">
+        <div class="inline-block px-4 py-1 rounded-full bg-red-50 border ci-red-border ci-red-text text-sm font-semibold mb-6 shadow-sm animate-pulse">
+            Cost-Optimized Baseline (High Risk)
+        </div>
+        <h2 class="text-3xl md:text-5xl font-bold mb-6 leading-tight text-slate-800">
+            ประเมินช่องโหว่รายแพลตฟอร์ม และ <br/> <span class="text-gradient">ความคุ้มค่าของการขยายระบบ DR</span>
+        </h2>
+        <p class="text-slate-600 max-w-3xl mx-auto text-lg leading-relaxed">
+            วิเคราะห์ระดับความเสี่ยงจากฐานปัจจุบันที่รันบน <strong>Single AZ (AWS Singapore)</strong> และประเมินสเต็ปการลงทุนเพื่อยกระดับความเสถียรของแพลตฟอร์ม (WHAsapp, WHAbit, MOBILIX, Outsystems)
+        </p>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 space-y-12">
+
+        <section class="content-card p-8 border-t-4 ci-blue-border">
+            <div class="flex flex-col lg:flex-row gap-8 items-center">
+                <div class="w-full lg:w-1/2">
+                    <h3 class="text-2xl font-bold mb-2 flex items-center gap-3 ci-blue-text">
+                        <span class="text-3xl">🎯</span> Platform Vulnerability Footprint
+                    </h3>
+                    <p class="text-sm text-slate-500 mb-6 font-medium">ความเสี่ยงปัจจุบัน (รวม Route53 และเตรียมย้าย WHAsapp)</p>
+
+                    <ul class="space-y-4">
+                        <li class="bg-slate-50 p-4 rounded-lg border border-slate-200 border-l-4 ci-red-border text-sm shadow-sm">
+                            <strong class="ci-red-text block mb-1">Single AZ Risk (All Platforms)</strong>
+                            <span class="text-slate-600">ทุกแพลตฟอร์มที่อยู่บน AWS SG แบกรับความเสี่ยงร่วมกัน หาก Data Center ปัจจุบันล่ม (Power Outage/Hardware) ระบบจะดับทั้งหมด</span>
+                        </li>
+                        <li class="bg-white p-4 rounded-lg border border-slate-200 border-l-4 ci-blue-border text-sm shadow-sm">
+                            <strong class="ci-blue-text block mb-1">WHAbit (AWS + Agora)</strong>
+                            <span class="text-slate-600">นอกจากเสี่ยง DC ล่มแล้ว ยังเสี่ยงเรื่อง Network Latency จากบริการวิดีโอระดับ Global</span>
+                        </li>
+                        <li class="bg-white p-4 rounded-lg border border-slate-200 border-l-4 ci-blue-border text-sm shadow-sm">
+                            <strong class="ci-blue-text block mb-1">MOBILIX (AWS + Datakrew)</strong>
+                            <span class="text-slate-600">แม้อยู่ใน SG เหมือนกัน แต่การเป็น Single AZ ทำให้ความเสถียรในการรับข้อมูล IoT ลดลง</span>
+                        </li>
+                        <li class="bg-slate-100 p-4 rounded-lg border border-slate-200 border-l-4 border-l-slate-400 text-sm shadow-sm">
+                            <strong class="text-slate-700 block mb-1">Outsystems</strong>
+                            <span class="text-slate-600">อยู่นอกเหนือการควบคุมระดับ Infrastructure เสี่ยงทั้ง Platform Lock-in และ Regional Outage</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="w-full lg:w-1/2">
+                    <div class="chart-container">
+                        <canvas id="radarChartAll"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="content-card p-6 border-t-4 ci-blue-border">
+                <h4 class="font-bold text-lg mb-2 ci-blue-text">Edge Security (Failover Ready)</h4>
+                <div class="flex justify-between items-center bg-slate-50 border border-slate-200 p-3 rounded shadow-sm">
+                    <span class="text-xs font-semibold text-slate-500">Primary:</span> <span class="text-sm font-bold text-slate-800">Cloudflare</span>
+                </div>
+                <div class="flex justify-between items-center bg-blue-50 border ci-blue-border p-3 rounded mt-3 shadow-sm">
+                    <span class="text-xs font-semibold ci-blue-text">Secondary:</span> <span class="text-sm font-bold text-slate-800">AWS Route53</span>
+                </div>
+            </div>
+            <div class="content-card p-6 border-t-4 ci-red-border glow-effect-red">
+                <h4 class="font-bold text-lg mb-2 ci-red-text">Core Compute (SPOF)</h4>
+                <p class="text-xs font-medium text-slate-500 mb-4">AWS Region Singapore - รันบน AZ เดียว</p>
+                <div class="flex gap-2 flex-wrap">
+                    <span class="px-3 py-1 bg-red-50 ci-red-text text-xs rounded border border-red-200 font-semibold shadow-sm">WHAsapp</span>
+                    <span class="px-3 py-1 bg-red-50 ci-red-text text-xs rounded border border-red-200 font-semibold shadow-sm">WHAbit</span>
+                    <span class="px-3 py-1 bg-red-50 ci-red-text text-xs rounded border border-red-200 font-semibold shadow-sm">MOBILIX</span>
+                </div>
+                <p class="text-xs ci-red-text mt-4 font-bold bg-red-50 inline-block px-2 py-1 rounded">⚠️ High Risk: No DC Redundancy</p>
+            </div>
+            <div class="content-card p-6 border-t-4 border-t-slate-400">
+                <h4 class="font-bold text-lg mb-2 text-slate-700">External Dependencies</h4>
+                <div class="space-y-3 mt-4">
+                    <div class="text-xs bg-slate-50 border border-slate-200 p-2 rounded text-slate-600 flex justify-between font-medium shadow-sm"><span>Agora / Getstream</span> <span>(Global)</span></div>
+                    <div class="text-xs bg-slate-50 border border-slate-200 p-2 rounded text-slate-600 flex justify-between font-medium shadow-sm"><span>Votality / Datakrew</span> <span>(SG)</span></div>
+                    <div class="text-xs bg-slate-100 border border-slate-300 p-2 rounded text-slate-500 flex justify-between font-medium shadow-sm"><span>Outsystems</span> <span>(Isolated)</span></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="content-card p-8 bg-slate-50 border border-slate-200">
+
+            <div class="text-center mb-10">
+                <h3 class="text-3xl font-bold mb-4 ci-blue-text">
+                    Infrastructure Investment Paths : <span class="text-slate-800">สเต็ปการขยายระบบ</span>
+                </h3>
+                <p class="text-slate-600 max-w-4xl mx-auto leading-relaxed">
+                    เมื่อฐานปัจจุบันคือ Single AZ ความเสี่ยงจาก Data Center ล่มจึงมีมากกว่าภัยสงคราม แบ่งระดับการลงทุนเพื่อลดความเสี่ยงทางธุรกิจ (Business Risk) ออกเป็น 3 สเต็ปหลัก เพื่อการจัดสรรงบประมาณที่คุ้มค่าที่สุด
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+
+                <div class="space-y-5">
+                    <div class="bg-white p-5 rounded-xl border border-red-200 shadow-sm border-l-4 ci-red-border">
+                        <div class="flex justify-between items-start mb-2">
+                            <h4 class="font-bold ci-red-text text-lg">Current: Single AZ (SG)</h4>
+                            <span class="px-2 py-1 bg-slate-100 text-slate-600 text-xs rounded font-bold border border-slate-200">Cost: Base (1x)</span>
+                        </div>
+                        <p class="text-sm text-slate-600 mb-2">ประหยัดสูงสุด แต่เสี่ยงสุด หากโซนนั้นมีปัญหา Network หรือ Hardware ระบบจะล่มสนิท</p>
+                    </div>
+
+                    <div class="bg-blue-50 p-5 rounded-xl border ci-blue-border shadow-md relative">
+                        <div class="absolute -left-3 -top-3 text-2xl drop-shadow-md">⭐</div>
+                        <div class="flex justify-between items-start mb-2">
+                            <h4 class="font-bold ci-blue-text text-lg">Step 1: Multi-AZ (Same Region)</h4>
+                            <span class="px-2 py-1 bg-white ci-blue-text text-xs rounded font-bold border ci-blue-border">Cost: ~2x Compute</span>
+                        </div>
+                        <p class="text-sm text-slate-700 mb-2">ขยายระบบไปทำงาน 2-3 Data Center ในสิงคโปร์พร้อมกัน <strong class="ci-blue-text">ป้องกัน DC ล่มได้ 100%</strong></p>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                        <div class="flex justify-between items-start mb-2">
+                            <h4 class="font-bold text-slate-700 text-lg">Step 2: Pilot Light (Cross Region)</h4>
+                            <span class="px-2 py-1 bg-slate-50 text-slate-600 text-xs rounded font-bold border border-slate-200">Cost: + Storage/Sync</span>
+                        </div>
+                        <p class="text-sm text-slate-600 mb-2">หลังจากทำ Multi-AZ แล้ว ค่อยทำ DR ไซต์สำรองที่ต่างประเทศแบบ Standby <strong class="text-slate-800">ป้องกัน SG ถูกตัดขาด</strong></p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl border border-slate-100 shadow-sm">
+                    <h4 class="text-center font-bold text-slate-800 mb-4 text-sm">การเปรียบเทียบต้นทุน (Cost vs Risk Reduction)</h4>
+                    <div class="chart-container h-[300px]">
+                        <canvas id="drRoiChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-10 p-6 bg-white border ci-blue-border rounded-xl text-center shadow-lg border-t-8">
+                <h4 class="text-xl font-bold ci-blue-text mb-4">บทสรุปและข้อเสนอแนะ</h4>
+                <p class="text-slate-700 leading-relaxed max-w-4xl mx-auto">
+                    ในสถานการณ์ที่ฐานเราคือ Single AZ <strong>การกระโดดไปทำ DR ข้ามประเทศเลย อาจจะข้ามขั้นตอนและแพงเกินจำเป็น</strong> แนะนำให้พิจารณาอัปเกรดฐานรากของ <strong>MOBILIX และ WHAbit</strong> (ซึ่งเป็น Business-critical) ขึ้นเป็น <strong>"Multi-AZ ภายในสิงคโปร์"</strong> ก่อนเป็นอันดับแรก การลงทุนเพิ่มค่า Server ประมาณ 1 เท่า จะช่วยลดโอกาสที่ระบบจะ Down จาก Hardware Failure ได้เกือบ 100% ซึ่งคุ้มค่าที่สุดในระยะสั้น
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        function wrapLabel(label) {
+            if (typeof label === 'string' && label.length > 16) {
+                const words = label.split(' ');
+                const lines = [];
+                let currentLine = '';
+                for (let i = 0; i < words.length; i++) {
+                    if ((currentLine + words[i]).length > 16) {
+                        if (currentLine.trim() !== '') lines.push(currentLine.trim());
+                        currentLine = words[i] + ' ';
+                    } else {
+                        currentLine += words[i] + ' ';
+                    }
+                }
+                if (currentLine.trim() !== '') lines.push(currentLine.trim());
+                return lines;
+            }
+            return label;
+        }
+
+        const commonTooltipConfig = {
+            callbacks: {
+                title: function(tooltipItems) {
+                    const item = tooltipItems[0];
+                    let label = item.chart.data.labels[item.dataIndex];
+                    if (Array.isArray(label)) return label.join(' ');
+                    return label;
+                }
+            }
+        };
+
+        const ctxRadar = document.getElementById('radarChartAll').getContext('2d');
+        const labelsRadar = ['DDoS Susceptibility', 'Geopolitical Risk', 'Network Routing Risk', 'Hardware/DC Failure (SPOF)', 'Platform Lock-in'].map(wrapLabel);
+
+        new Chart(ctxRadar, {
+            type: 'radar',
+            data: {
+                labels: labelsRadar,
+                datasets: [
+                    {
+                        label: 'WHAsapp',
+                        data: [30, 40, 40, 90, 30],
+                        backgroundColor: 'rgba(0, 125, 197, 0.15)',
+                        borderColor: '#007dc5',
+                        pointBackgroundColor: '#007dc5',
+                        borderWidth: 2
+                    },
+                    {
+                        label: 'WHAbit',
+                        data: [30, 60, 80, 90, 40],
+                        backgroundColor: 'rgba(215, 24, 42, 0.15)',
+                        borderColor: '#d7182a',
+                        pointBackgroundColor: '#d7182a',
+                        borderWidth: 2
+                    },
+                    {
+                        label: 'MOBILIX',
+                        data: [30, 40, 50, 90, 40],
+                        backgroundColor: 'rgba(15, 23, 42, 0.1)',
+                        borderColor: '#0f172a',
+                        pointBackgroundColor: '#0f172a',
+                        borderWidth: 2
+                    },
+                    {
+                        label: 'Outsystems',
+                        data: [30, 60, 40, 50, 100],
+                        backgroundColor: 'rgba(100, 116, 139, 0.1)',
+                        borderColor: '#64748b',
+                        pointBackgroundColor: '#64748b',
+                        borderWidth: 2,
+                        borderDash: [5, 5]
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        angleLines: { color: '#e2e8f0' },
+                        grid: { color: '#e2e8f0' },
+                        pointLabels: { color: '#475569', font: { family: 'Prompt', weight: '500' } },
+                        ticks: { display: false, min: 0, max: 100 }
+                    }
+                },
+                plugins: {
+                    legend: { labels: { color: '#1e293b', font: { family: 'Inter', weight: '600' } } },
+                    tooltip: commonTooltipConfig
+                }
+            }
+        });
+
+        const ctxDrRoi = document.getElementById('drRoiChart').getContext('2d');
+        const labelsDrRoi = ['Current: Single AZ', 'Step 1: Multi-AZ (SG)', 'Step 2: Pilot Light', 'Active-Active'].map(wrapLabel);
+
+        new Chart(ctxDrRoi, {
+            type: 'bar',
+            data: {
+                labels: labelsDrRoi,
+                datasets: [
+                    {
+                        label: 'Relative Cost (Server/DB)',
+                        data: [10, 25, 40, 90],
+                        backgroundColor: '#007dc5',
+                        borderRadius: 4
+                    },
+                    {
+                        label: 'Business Risk Exposure (Downtime impact)',
+                        data: [100, 25, 10, 2],
+                        backgroundColor: '#d7182a',
+                        borderRadius: 4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        ticks: { color: '#475569', font: { family: 'Inter', size: 11, weight: '500' } },
+                        grid: { color: '#e2e8f0' }
+                    },
+                    y: {
+                        ticks: { display: false },
+                        grid: { color: '#e2e8f0' },
+                        title: { display: true, text: 'Scale Unit', color: '#64748b', font: { weight: 'bold' } }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        labels: { color: '#1e293b', font: { family: 'Prompt', size: 12, weight: '600' } },
+                        position: 'bottom'
+                    },
+                    tooltip: commonTooltipConfig
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Impact of US-Middle East Tensions on WHA Digital Products</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Prompt:wght@300;400;500;700&display=swap');
+        body {
+            font-family: 'Prompt', 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        .ci-blue-text { color: #007dc5; }
+        .ci-blue-bg { background-color: #007dc5; }
+        .ci-blue-border { border-color: #007dc5; }
+
+        .ci-red-text { color: #d7182a; }
+        .ci-red-bg { background-color: #d7182a; }
+        .ci-red-border { border-color: #d7182a; }
+
+        .content-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        }
+        .text-gradient {
+            background: linear-gradient(90deg, #d7182a, #007dc5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen pb-12">
+
+    <nav class="sticky top-0 z-50 bg-white border-b border-slate-200 p-4 shadow-sm">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <h1 class="font-bold text-lg md:text-xl tracking-wider ci-blue-text">WHA TECH INSIGHTS</h1>
+            <div class="text-xs md:text-sm font-medium text-slate-500">US-Middle East Geopolitical Impact</div>
+        </div>
+    </nav>
+
+    <header class="max-w-7xl mx-auto px-4 py-16 text-center">
+        <div class="inline-block px-4 py-1 rounded-full bg-blue-50 ci-blue-border border text-[#007dc5] text-sm font-semibold mb-6 shadow-sm">
+            Strategic Product Development Report
+        </div>
+        <h2 class="text-3xl md:text-5xl font-bold mb-6 leading-tight text-slate-800">
+            The Impact of <span class="text-gradient">US-Middle East Geopolitical Tensions</span> <br/>
+            <span class="text-2xl md:text-4xl text-slate-500 mt-2 block">on Digital Product Development</span>
+        </h2>
+        <p class="text-slate-600 max-w-4xl mx-auto text-lg leading-relaxed">
+            วิเคราะห์ผลกระทบทางเทคนิคต่อแพลตฟอร์ม WHA เมื่อความขัดแย้งในตะวันออกกลางพุ่งเป้าไปที่ "เทคโนโลยีสัญชาติอเมริกัน" และ "เส้นทางสายเคเบิลทะเลแดง" ซึ่งบีบให้ Product Roadmap ของเราต้องเปลี่ยนทิศทาง
+        </p>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 space-y-12">
+
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
+            <div class="content-card p-8 border-t-4 ci-red-border flex flex-col justify-center">
+                <h3 class="text-2xl font-bold mb-4 flex items-center gap-3 ci-red-text">
+                    <span class="text-3xl">🌍</span> The Red Sea Choke Point
+                </h3>
+                <p class="text-slate-700 mb-4 leading-relaxed">
+                    ความขัดแย้งในตะวันออกกลาง (เช่น กลุ่มฮูตีในทะเลแดง) ส่งผลโดยตรงต่อการวางและการซ่อมบำรุง <strong>สายเคเบิลใต้น้ำ (Submarine Cables) ที่เชื่อมระหว่าง เอเชีย-ยุโรป-อเมริกา</strong>
+                </p>
+                <p class="text-slate-700 mb-6 leading-relaxed">
+                    แม้ AWS ของเราจะอยู่สิงคโปร์ (Single AZ) แต่บริการ 3rd Party อย่าง <strong>Agora.io หรือ Getstream.io</strong> มีการ Route ข้อมูลระดับ Global การที่สายเคเบิลในตะวันออกกลางชำรุด ทำให้ Traffic ต้องอ้อมไปทางแปซิฟิก เกิดปัญหา <strong>Network Jitter และ Latency Spike</strong> อย่างรุนแรง
+                </p>
+                <div class="bg-red-50 p-4 rounded-lg border border-red-100">
+                    <strong class="ci-red-text block mb-1">Product Impact: WHAbit & WHAsapp</strong>
+                    <span class="text-sm text-slate-700">ฟีเจอร์ Video/Voice Call (Telemed) และ Real-time chat จะพบปัญหาดีเลย์ กระตุก หรือหลุดบ่อยครั้ง ทำให้ UX ของแอปพลิเคชันแย่ลงโดยที่ Code ของเราไม่ได้มีปัญหา</span>
+                </div>
+            </div>
+
+            <div class="content-card p-8 flex flex-col justify-center">
+                <h4 class="text-center font-bold text-slate-800 mb-4">API Latency Impact (Global Routing via Red Sea)</h4>
+                <div class="chart-container h-[300px]">
+                    <canvas id="latencyBarChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section class="content-card p-8 bg-slate-50 border border-slate-200">
+            <h3 class="text-2xl font-bold mb-8 text-center flex items-center justify-center gap-3 ci-blue-text">
+                <span class="text-3xl">🛡️</span> The "US-Tech Entity" Target Risk
+            </h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+                <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="text-4xl mb-3">🇺🇸</div>
+                    <h4 class="font-bold text-slate-800 mb-2">Cloudflare & AWS</h4>
+                    <p class="text-xs text-slate-500 mb-4 font-semibold">สัญชาติ: อเมริกา</p>
+                    <p class="text-sm text-slate-600">ในสภาวะตึงเครียด โครงสร้างพื้นฐานของบริษัทสหรัฐฯ จะตกเป็นเป้าหมายหลักของการโจมตีทางไซเบอร์ (State-sponsored DDoS) จากฝั่งตรงข้าม แม้ Data Center จะอยู่สิงคโปร์ก็ตาม</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="text-4xl mb-3">📦</div>
+                    <h4 class="font-bold text-slate-800 mb-2">Heroku (Salesforce)</h4>
+                    <p class="text-xs text-slate-500 mb-4 font-semibold">สัญชาติ: อเมริกา</p>
+                    <p class="text-sm text-slate-600">บริการ PaaS ที่ WHAsapp (ตัวเดิม) ใช้งานอยู่ มีโอกาสได้รับผลกระทบจากนโยบายด้านความมั่นคง หรือถูกโจมตีร่วม ส่งผลให้ Uptime ของแอปพลิเคชันไม่เสถียร</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1 ci-red-bg"></div>
+                    <div class="text-4xl mb-3">🇸🇬</div>
+                    <h4 class="font-bold text-slate-800 mb-2">Single AZ Vulnerability</h4>
+                    <p class="text-xs text-slate-500 mb-4 font-semibold">Architecture: WHA Platforms</p>
+                    <p class="text-sm text-slate-600">การวางระบบแบบ Single AZ ในสิงคโปร์ เพื่อประหยัด Cost จะกลายเป็นคอขวดทันที หาก AWS SG ต้องรับภาระ Traffic ที่ถูก Reroute หนีสงครามไซเบอร์จนเกิด Overload</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+            <div class="content-card p-8">
+                <h4 class="text-center font-bold text-slate-800 mb-4">Product Development Resource Shift</h4>
+                <div class="chart-container h-[350px]">
+                    <canvas id="devShiftChart"></canvas>
+                </div>
+            </div>
+
+            <div class="content-card p-8 border-t-4 ci-blue-border">
+                <h3 class="text-2xl font-bold mb-4 flex items-center gap-3 ci-blue-text">
+                    <span class="text-3xl">🔄</span> Shift in Product Development
+                </h3>
+                <p class="text-slate-700 mb-6 leading-relaxed">
+                    ความตึงเครียดระดับโลกนี้ บังคับให้ Roadmap การพัฒนา Product ของเราต้องเปลี่ยนผ่านจาก <strong>"Feature-Driven"</strong> ไปสู่ <strong>"Resilience-Driven"</strong> อย่างหลีกเลี่ยงไม่ได้
+                </p>
+
+                <ul class="space-y-4">
+                    <li class="p-4 bg-blue-50 rounded-lg border-l-4 ci-blue-border">
+                        <strong class="text-slate-800 block mb-1">1. The Route53 Failover Project</strong>
+                        <span class="text-sm text-slate-600">พัฒนาขึ้นมาเพื่ออุดช่องโหว่กรณี Cloudflare (US) ถูกโจมตีระดับทวีป นี่คือผลกระทบโดยตรงที่ทำให้เราต้องดึง Resource มาทำระบบ Secondary DNS</span>
+                    </li>
+                    <li class="p-4 bg-blue-50 rounded-lg border-l-4 ci-blue-border">
+                        <strong class="text-slate-800 block mb-1">2. WHAsapp Migration (Heroku to AWS)</strong>
+                        <span class="text-sm text-slate-600">เร่งการย้ายออกจาก Heroku มาสู่ AWS EKS ใน SG เพื่อลดความเสี่ยงด้าน Routing ข้ามทวีป และรวมศูนย์ Security Posture ไว้ที่จุดเดียวให้ง่ายต่อการตั้งรับ</span>
+                    </li>
+                    <li class="p-4 bg-red-50 rounded-lg border-l-4 ci-red-border">
+                        <strong class="text-slate-800 block mb-1">3. Graceful Degradation Design</strong>
+                        <span class="text-sm text-slate-600">ทีม Dev ของ WHASapp และ WHAbit ต้องเขียนโค้ดเพิ่มเพื่อจัดการ "Timeouts" จาก 3rd Party (Agora/Getstream) ให้แอปไม่แครชเมื่อเชื่อมต่อไม่ได้</span>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="content-card p-8 border-t-8 ci-blue-border text-center shadow-lg">
+            <h3 class="text-2xl font-bold ci-blue-text mb-6 tracking-wide">Strategic Conclusion for WHA</h3>
+            <div class="max-w-4xl mx-auto bg-slate-50 border border-slate-200 p-6 rounded-lg">
+                <p class="text-slate-700 leading-relaxed text-sm md:text-base">
+                    แม้สิงคโปร์จะไม่ได้รบกับใคร แต่การที่เราใช้ <strong class="text-slate-900">"US-based Tech Stack"</strong> ทำให้เราแบกรับความเสี่ยงทางไซเบอร์จากความขัดแย้ง US-Middle East อย่างเต็มตัว การตัดสินใจทำ <strong class="ci-blue-text">Route53 Fallback</strong> และ <strong class="ci-blue-text">Migrate WHAsapp เข้า AWS</strong> เป็นวิสัยทัศน์ที่ถูกต้องและทันเวลามากในการสร้าง "Digital Resilience"
+                    <br><br>
+                    สเต็ปต่อไป ทีม Development ควรพิจารณาจำลองสถานการณ์ (Chaos Engineering) หาก 3rd Party API ขาดการเชื่อมต่อ เพื่อดูว่าแอปพลิเคชันยังคงให้บริการฟังก์ชันพื้นฐานได้หรือไม่ ท่ามกลาง Single AZ Environment ในปัจจุบัน
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        function wrapLabel(label) {
+            if (typeof label === 'string' && label.length > 16) {
+                const words = label.split(' ');
+                const lines = [];
+                let currentLine = '';
+                for (let i = 0; i < words.length; i++) {
+                    if ((currentLine + words[i]).length > 16) {
+                        if (currentLine.trim() !== '') lines.push(currentLine.trim());
+                        currentLine = words[i] + ' ';
+                    } else {
+                        currentLine += words[i] + ' ';
+                    }
+                }
+                if (currentLine.trim() !== '') lines.push(currentLine.trim());
+                return lines;
+            }
+            return label;
+        }
+
+        const commonTooltipConfig = {
+            callbacks: {
+                title: function(tooltipItems) {
+                    const item = tooltipItems[0];
+                    let label = item.chart.data.labels[item.dataIndex];
+                    if (Array.isArray(label)) return label.join(' ');
+                    return label;
+                }
+            }
+        };
+
+        const ctxLatency = document.getElementById('latencyBarChart').getContext('2d');
+        const labelsLatency = ['Normal Routing (Direct)', 'Red Sea Cable Damage (Reroute via Pacific)', 'Severe US/Global DDoS Attack'].map(wrapLabel);
+
+        new Chart(ctxLatency, {
+            type: 'bar',
+            data: {
+                labels: labelsLatency,
+                datasets: [
+                    {
+                        label: 'Getstream API Latency (ms)',
+                        data: [45, 250, 600],
+                        backgroundColor: '#007dc5',
+                        borderRadius: 4
+                    },
+                    {
+                        label: 'Agora Video Jitter Impact (%)',
+                        data: [2, 15, 45],
+                        backgroundColor: '#d7182a',
+                        borderRadius: 4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        ticks: { color: '#475569', font: { family: 'Prompt', size: 12, weight: '500' } },
+                        grid: { color: '#e2e8f0' }
+                    },
+                    y: {
+                        ticks: { color: '#475569', font: { family: 'Inter', weight: '500' } },
+                        grid: { color: '#e2e8f0' },
+                        title: { display: true, text: 'Latency (ms) / Impact (%)', color: '#64748b', font: { weight: 'bold' } }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        labels: { color: '#1e293b', font: { family: 'Prompt', size: 13, weight: '600' } },
+                        position: 'top'
+                    },
+                    tooltip: commonTooltipConfig
+                }
+            }
+        });
+
+        const ctxDevShift = document.getElementById('devShiftChart').getContext('2d');
+        const labelsDevShift = ['New Feature Development', 'UX/UI Improvements', 'Infrastructure Resilience (Route53/Migration)', 'Security & Compliance (DDoS Prep)'].map(wrapLabel);
+
+        new Chart(ctxDevShift, {
+            type: 'doughnut',
+            data: {
+                labels: labelsDevShift,
+                datasets: [
+                    {
+                        label: 'Pre-Tension (Normal State)',
+                        data: [60, 25, 10, 5],
+                        backgroundColor: [
+                            'rgba(0, 125, 197, 0.3)',
+                            'rgba(0, 125, 197, 0.15)',
+                            'rgba(215, 24, 42, 0.3)',
+                            'rgba(215, 24, 42, 0.15)'
+                        ],
+                        borderColor: '#ffffff',
+                        borderWidth: 2
+                    },
+                    {
+                        label: 'Current Geopolitical Context',
+                        data: [30, 10, 40, 20],
+                        backgroundColor: [
+                            '#007dc5',
+                            '#3397d1',
+                            '#d7182a',
+                            '#df4655'
+                        ],
+                        borderColor: '#ffffff',
+                        borderWidth: 2
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '50%',
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: { color: '#1e293b', font: { family: 'Prompt', size: 12, weight: '500' }, boxWidth: 15 }
+                    },
+                    tooltip: commonTooltipConfig,
+                    title: {
+                        display: true,
+                        text: 'Resource Allocation: Inner Ring (Past) vs Outer Ring (Current)',
+                        color: '#475569',
+                        font: { family: 'Inter', size: 13, weight: 'bold' },
+                        padding: { bottom: 20 }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
